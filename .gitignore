@@ -1,0 +1,60 @@
+*.apk
+*.aab
+
+# Built application files
+*.apk
+*.aab
+
+# Git ignore for Android Studio
+*.iml
+.gradle
+/build/
+/captures/
+/externalNativeBuild/
+/.cxx/
+/local.properties
+/.idea/
+/*.keystore
+/*.jks
+
+# Kotlin
+.kotlintool
+
+# Gradle
+.gradletasknamecache
+
+# Android Studio
+.idea/*.xml
+.idea/*.gradle
+.idea/assetWizardSettings.xml
+.idea/caches
+.idea/checkstyle
+.idea/compiler.xml
+.idea/copyright
+.idea/dictionaries
+.idea/libraries
+.idea/modules.xml
+.idea/scopes
+.idea/shelf
+.idea/tasks.xml
+.idea/vcs.xml
+.idea/workspace.xml
+.idea/inspectionProfiles
+.idea/intellij.xml
+.idea/navigation.xml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Keystore files
+*.jks
+*.keystore
+*.keys
+
+# Secrets
+local.properties
+secrets.properties

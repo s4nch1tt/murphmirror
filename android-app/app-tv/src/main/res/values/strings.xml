@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mirror TV</string>
+    <string name="search_hint">Search movies, shows, and anime</string>
+    <string name="voice_search_prompt">Say a title to search</string>
+    <string name="search_settings_description">Mirror TV lets you search across Netflix, Prime, Hotstar, and Anime catalogs.</string>
+    <string name="voice_search_button">Voice search</string>
+    <string name="voice_search_unavailable">Voice search not available on this device</string>
+    <string name="voice_search_listening">Listening…</string>
+    <string name="voice_search_no_result">No speech recognized. Try again.</string>
+</resources>
