@@ -38,6 +38,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.History
@@ -116,7 +117,7 @@ private val NUM_ROW_3 = listOf("(", ")", "+", "#", "@", "$", "%")
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun TvSearchScreen(
+internal fun TvSearchScreen(
     api: NetMirrorClient,
     recentSearches: List<String>,
     entryFocusRequester: FocusRequester,
@@ -154,6 +155,23 @@ fun TvSearchScreen(
     val firstKeyFocus = remember { FocusRequester() }
     val firstResultFocus = remember { FocusRequester() }
 
+    fun setQueryText(next: String) {
+        query = next
+        textValue = TextFieldValue(next, TextRange(next.length))
+    }
+
+    fun openSystemKeyboard() {
+        isEditingText = true
+        runCatching { entryFocusRequester.requestFocus() }
+    }
+
+    fun closeSystemKeyboard() {
+        isEditingText = false
+        keyboardController?.hide()
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.hideSoftInputFromWindow(view.windowToken, 0)
+    }
+
     // SpeechRecognizer for Fire TV Alexa voice search button
     val speechRecognizer = remember {
         SpeechRecognizer.createSpeechRecognizer(context)
@@ -175,7 +193,7 @@ fun TvSearchScreen(
                 voiceSearchActive = false
                 voiceError = when (error) {
                     SpeechRecognizer.ERROR_NO_MATCH -> context.getString(R.string.voice_search_no_result)
-                    SpeechRecognizer.ERROR_SPEECH_TIMEOUT, SpeechRecognizer.ERROR_INSUFFICIENT_AUDIO ->
+                    SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
                         context.getString(R.string.voice_search_no_result)
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
                         "Voice search network error. Try again."
@@ -209,11 +227,6 @@ fun TvSearchScreen(
         }
     }
 
-    fun setQueryText(next: String) {
-        query = next
-        textValue = TextFieldValue(next, TextRange(next.length))
-    }
-
     LaunchedEffect(initialQueryNonce) {
         if (initialQueryNonce > 0 && initialQuery.isNotBlank()) {
             setQueryText(initialQuery)
@@ -230,13 +243,14 @@ fun TvSearchScreen(
     // - SEARCH        → just show results, stop
     LaunchedEffect(result, voiceCommand, voiceCommandHandled) {
         val cmd = voiceCommand
-        if (cmd == null || voiceCommandHandled || result == null) return@LaunchedEffect
+        val current = result
+        if (cmd == null || voiceCommandHandled || current == null) return@LaunchedEffect
 
         // Filter by app if the user specified one ("in netflix", "on prime", etc.)
         val items = if (cmd.app != null) {
-            result.items.filter { it.ott == cmd.app }
+            current.items.filter { it.ott == cmd.app }
         } else {
-            result.items
+            current.items
         }
 
         if (items.isEmpty()) {
@@ -249,23 +263,21 @@ fun TvSearchScreen(
 
         if (cmd.action == VoiceAction.PLAY) {
             // Fetch full details to determine movie vs series
-            scope.launch {
-                runCatching {
-                    val detail = api.title(best.ott, best.id)
-                    if (detail.isSeries) {
-                        // Series → details page only, user picks episode
-                        onOpenTitle(best.ott, best.id)
-                        voiceStatus = "Opened ${detail.title} (series) · select an episode to watch"
-                    } else {
-                        // Movie → play directly
-                        onPlayTitle(best.ott, best.id)
-                        voiceStatus = "Playing ${detail.title}"
-                    }
-                }.onFailure {
-                    voiceStatus = "Couldn't load details for ${best.title}"
+            runCatching {
+                val detail = api.title(best.ott, best.id)
+                if (detail.isSeries) {
+                    // Series → details page only, user picks episode
+                    onOpenTitle(best.ott, best.id)
+                    voiceStatus = "Opened ${detail.title} (series) · select an episode to watch"
+                } else {
+                    // Movie → play directly
+                    onPlayTitle(best.ott, best.id)
+                    voiceStatus = "Playing ${detail.title}"
                 }
-                voiceCommandHandled = true
+            }.onFailure {
+                voiceStatus = "Couldn't load details for ${best.title}"
             }
+            voiceCommandHandled = true
         } else {
             // SEARCH → just show results, user picks what to watch
             voiceStatus = "Found ${items.size} result(s) for \"${cmd.title}\""
@@ -279,18 +291,6 @@ fun TvSearchScreen(
             delay(5_000L)
             if (!voiceSearchActive) voiceStatus = null
         }
-    }
-
-    fun openSystemKeyboard() {
-        isEditingText = true
-        runCatching { entryFocusRequester.requestFocus() }
-    }
-
-    fun closeSystemKeyboard() {
-        isEditingText = false
-        keyboardController?.hide()
-        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-        imm?.hideSoftInputFromWindow(view.windowToken, 0)
     }
 
     BackHandler(enabled = isEditingText) {
@@ -624,7 +624,6 @@ fun TvSearchScreen(
                     }
                 }
             }
-        }
 
         // Voice search status banner (shows listening, results, errors)
         if (voiceStatus != null) {
@@ -664,7 +663,7 @@ fun TvSearchScreen(
                         modifier = Modifier.size(20.dp),
                     )
                     Text(
-                        text = voiceStatus,
+                        text = voiceStatus.orEmpty(),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                         color = if (voiceSearchActive) TvColors.Accent
                         else if (voiceStatus?.contains("Error") == true || voiceStatus?.contains("No results") == true)

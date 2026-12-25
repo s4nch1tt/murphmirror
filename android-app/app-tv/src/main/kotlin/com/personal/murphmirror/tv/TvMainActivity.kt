@@ -357,8 +357,8 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
 
     // Read voice command as Compose state. When onNewIntent updates voiceCommand.command/nonce,
     // this recomposes and navigates to Search with the parsed command applied.
-    val voiceCmd by voiceCommand.command
-    val voiceNonce by voiceCommand.nonce
+    val voiceCmd = voiceCommand.command
+    val voiceNonce = voiceCommand.nonce
     LaunchedEffect(voiceNonce) {
         val cmd = voiceCmd
         if (voiceNonce > searchInitialQueryNonce && cmd != null && cmd.title.isNotBlank()) {
@@ -1075,6 +1075,7 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
                                             episodeNum = 0,
                                             episodeTitle = "",
                                             stillUrl = "",
+                                            startPositionMs = 0L,
                                         ),
                                     )
                                     activeVoiceCommand = null
