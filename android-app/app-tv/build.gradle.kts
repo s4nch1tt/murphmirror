@@ -1,7 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose") version "1.6.10"
+    id("org.jetbrains.kotlin.plugin.compose") version "1.5.8"
 }
 
 val resolvedVersionName = (project.findProperty("mirrorVersionName") as String?)
@@ -62,6 +62,10 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.8"
     }
 
     compileOptions {
