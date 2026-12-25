@@ -29,3 +29,4 @@ class LocalRepository(private val database: MirrorDatabase) {
     suspend fun clearWatchHistory() {
         database.watchHistoryDao().deleteAll()
     }
+}

@@ -310,8 +310,8 @@ private fun parseVoiceCommand(raw: String): VoiceCommand {
  * onNewIntent update state that TvRoot reads as Compose state.
  */
 private class VoiceCommandHolder {
-    var command by mutableStateOf<VoiceCommand?>(null)
-    var nonce by mutableStateOf(0)
+    val command = androidx.compose.runtime.mutableStateOf<VoiceCommand?>(null)
+    val nonce = androidx.compose.runtime.mutableStateOf(0)
 }
 
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
@@ -354,6 +354,7 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
     // The active voice command being handled by the Search screen.
     // Cleared when the user navigates away or performs a manual search.
     var activeVoiceCommand by remember { mutableStateOf<VoiceCommand?>(null) }
+    var contentFocusNonce by remember { mutableIntStateOf(0) }
 
     // Read voice command as Compose state. When onNewIntent updates voiceCommand.command/nonce,
     // this recomposes and navigates to Search with the parsed command applied.
@@ -694,7 +695,6 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
     }
     val contentGroupFocusRequester = remember { FocusRequester() }
     var railHasFocus by remember { mutableStateOf(false) }
-    var contentFocusNonce by remember { mutableIntStateOf(0) }
     var preferRestoreFocus by remember { mutableStateOf(false) }
     var wasDetailOpen by remember { mutableStateOf(false) }
 
@@ -789,7 +789,6 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
         Modifier
     }
 
-    CompositionLocalProvider(LocalBringIntoViewSpec provides TvPivotBringIntoViewSpec) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -1340,7 +1339,6 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
             }
         }
     }
-    }
 
     lastPreviewMovie?.let { movie ->
         TvDiscoveryMoviePreviewDialog(
@@ -1554,16 +1552,6 @@ private fun TvNavigationRail(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .focusProperties {
-                    onEnter = {
-                        if (requestedFocusDirection == FocusDirection.Left) {
-                            val target = focusRequesters[current]
-                            if (target != null) {
-                                runCatching { target.requestFocus() }
-                            }
-                        }
-                    }
-                }
                 .focusGroup(),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {

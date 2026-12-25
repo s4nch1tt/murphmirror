@@ -13,4 +13,6 @@ data class PlayRequest(
     val episodeNum: Int,
     val episodeTitle: String,
     val stillUrl: String,
+    val startPositionMs: Long = 0L,
+    val queue: List<String> = emptyList(),
 )
