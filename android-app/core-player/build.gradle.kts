@@ -22,7 +22,7 @@ android {
 }
 
 dependencies {
-    api(project(":android-app:core-data"))
+    api(project(":core-data"))
     implementation("androidx.core:core-ktx:1.16.0")
 
     val media3 = "1.11.1"

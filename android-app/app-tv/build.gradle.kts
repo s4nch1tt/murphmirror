@@ -80,9 +80,9 @@ android {
 }
 
 dependencies {
-    implementation(project(":android-app:core-data"))
-    implementation(project(":android-app:core-player"))
-    implementation(project(":android-app:core-cast"))
+    implementation(project(":core-data"))
+    implementation(project(":core-player"))
+    implementation(project(":core-cast"))
 
     // Lean Compose stack
     val composeBom = platform("androidx.compose:compose-bom:2024.01.00")

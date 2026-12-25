@@ -22,7 +22,7 @@ android {
 }
 
 dependencies {
-    api(project(":android-app:core-data"))
+    api(project(":core-data"))
     implementation("androidx.core:core-ktx:1.16.0")
 
     testImplementation("junit:junit:4.13.2")
