@@ -3,7 +3,7 @@ package com.personal.murphmirror.tv.player
 import android.content.Context
 
 enum class StreamingProfile(
-    val name: String,
+    val displayName: String,
     val minBufferMs: Int,
     val maxBufferMs: Int,
     val targetBufferBytes: Int,

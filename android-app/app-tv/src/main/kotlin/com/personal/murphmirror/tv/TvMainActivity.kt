@@ -136,6 +136,7 @@ import com.personal.murphmirror.tv.ui.theme.TvMirrorTheme
 import com.personal.murphmirror.tv.ui.theme.TvPivotBringIntoViewSpec
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 private enum class TvNavDestination(val label: String, val icon: ImageVector) {
     HOME("Home", Icons.Rounded.Home),
@@ -1154,7 +1155,7 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
                                     showBanner("Catalog & image cache cleared")
                                 },
                                 onResetApiConfig = {
-                                    app.prefs.resetApiConfig()
+                                    runBlocking { app.prefs.resetApiConfig() }
                                     app.api.clearCache()
                                     homeFeeds.clear()
                                     detailCache.clear()

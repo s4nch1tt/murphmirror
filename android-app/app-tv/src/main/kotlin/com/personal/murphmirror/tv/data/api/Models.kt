@@ -1,7 +1,5 @@
 package com.personal.murphmirror.tv.data.api
 
-import com.personal.murphmirror.tv.data.local.AppPrefs
-
 class NetMirrorClient(
     val configProvider: () -> ApiConfig,
     val tokenProvider: () -> String,
