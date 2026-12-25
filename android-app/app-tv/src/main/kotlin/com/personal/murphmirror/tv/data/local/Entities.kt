@@ -20,6 +20,7 @@ data class WatchHistoryEntry(
     val lastSeasonNum: Int = 0,
     val lastEpisodeNum: Int = 0,
     val nextSeasonId: String = "",
+    val nextSeasonNum: Int = 0,
     val nextEpisodeNum: Int = 0,
     val lastEpisodeTitle: String = "",
     val nextEpisodeTitle: String = "",

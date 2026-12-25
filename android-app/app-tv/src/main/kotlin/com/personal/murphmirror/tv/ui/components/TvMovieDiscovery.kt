@@ -349,7 +349,7 @@ fun TvDiscoveryMoviePreviewDialog(
         if (!visible) return@LaunchedEffect
         withFrameNanos { }
         val target = if (searching) closeActionFocus else primaryActionFocus
-        if (!runCatching { target.requestFocus() }.getOrDefault(false)) {
+        if (!(runCatching { target.requestFocus() }.getOrDefault(false))) {
             runCatching { closeActionFocus.requestFocus() }
         }
     }

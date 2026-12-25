@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -27,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.TransformOrigin
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -84,7 +86,7 @@ fun TvContinueWatchingCard(
             contentDescription = "${entry.title}, ${entry.ott.displayName}, $subLabel",
             onFocused = onFocused,
         ) { focused ->
-            androidx.compose.foundation.layout.Box(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(TvColors.Surface2)
@@ -100,18 +102,18 @@ fun TvContinueWatchingCard(
                     )
                 }
                 if (progress > 0f) {
-                    androidx.compose.foundation.layout.Box(
+                    Box(
                         modifier = Modifier
-                            .align(androidx.compose.ui.Alignment.BottomStart)
+                            .align(Alignment.BottomStart)
                             .fillMaxWidth()
                             .height(3.dp)
                             .background(Color(0x44FFFFFF)),
                     ) {
-                        androidx.compose.foundation.layout.Box(
+                        Box(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .graphicsLayer {
-                                    transformOrigin = androidx.compose.ui.geometry.TransformOrigin(0f, 0.5f)
+                                    transformOrigin = TransformOrigin(0f, 0.5f)
                                     scaleX = progress
                                 }
                                 .background(TvColors.Accent),

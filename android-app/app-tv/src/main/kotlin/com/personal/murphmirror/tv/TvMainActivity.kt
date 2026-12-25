@@ -1074,6 +1074,7 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
                                             episodeNum = 0,
                                             episodeTitle = "",
                                             stillUrl = "",
+                                            startPositionMs = 0L,
                                         ),
                                     )
                                     activeVoiceCommand = null

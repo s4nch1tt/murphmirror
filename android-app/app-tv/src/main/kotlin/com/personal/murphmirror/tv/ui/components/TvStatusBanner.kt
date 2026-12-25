@@ -14,6 +14,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +52,7 @@ fun TvStatusBanner(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(
-                imageVector = androidx.compose.material.icons.Icons.Rounded.Info,
+                imageVector = Icons.Rounded.Info,
                 contentDescription = null,
                 tint = TvColors.FocusRing,
                 modifier = Modifier.size(20.dp),
@@ -70,7 +73,7 @@ fun TvStatusBanner(
                 contentDescription = "Dismiss",
             ) {
                 Icon(
-                    imageVector = androidx.compose.material.icons.Icons.Rounded.Close,
+                    imageVector = Icons.Rounded.Close,
                     contentDescription = null,
                     tint = TvColors.TextSecondary,
                     modifier = Modifier.align(Alignment.Center).size(16.dp),

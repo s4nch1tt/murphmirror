@@ -162,9 +162,10 @@ fun TvOtpDialog(
                         }
                     }
 
-                    if (error != null) {
+                    val errorMsg = error
+                    if (errorMsg != null) {
                         Text(
-                            text = error,
+                            text = errorMsg,
                             style = MaterialTheme.typography.bodySmall,
                             color = TvColors.Danger,
                         )
@@ -196,5 +197,6 @@ fun TvOtpDialog(
     }
 }
 
-private fun rememberCoroutineScope(): kotlinx.coroutines.CoroutineScope =
+@Composable
+private fun rememberCoroutineScope(): androidx.compose.runtime.CoroutineScope =
     androidx.compose.runtime.rememberCoroutineScope()

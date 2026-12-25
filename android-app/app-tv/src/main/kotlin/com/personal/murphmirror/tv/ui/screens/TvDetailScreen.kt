@@ -702,7 +702,6 @@ fun TvDetailScreen(
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             text = d.ott.displayName,
