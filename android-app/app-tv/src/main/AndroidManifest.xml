@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- Android TV hardware declarations -->
     <uses-feature
@@ -27,6 +28,7 @@
         android:theme="@style/Theme.MurphMirror"
         android:usesCleartextTraffic="true">
 
+        <!-- Main MurphMirror TV Activity -->
         <activity
             android:name=".TvMainActivity"
             android:exported="true"
@@ -50,13 +52,39 @@
                 android:resource="@xml/searchable" />
         </activity>
 
+        <!-- Amazon SYTV Voice Bridge - handles MEDIA_PLAY_FROM_SEARCH from Fire TV Alexa -->
+        <activity
+            android:name=".VoiceBridgeActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.MurphMirror">
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:host="youtube.com" />
+                <data android:host="www.youtube.com" />
+                <data android:host="m.youtube.com" />
+                <data android:host="youtu.be" />
+                <data android:pathPrefix="/watch" />
+                <data android:pathPrefix="/v/" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".player.TvPlayerActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|uiMode"
             android:exported="false"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
-            android:theme="@style/Theme.MirrorTv.Player" />
+            android:theme="@style/Theme.MurphMirror.Player" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
