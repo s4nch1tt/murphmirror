@@ -25,13 +25,16 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          validate-wrappers: false
+      - name: Install Gradle 8.7
+        run: |
+          cd /tmp
+          curl -sL --fail --retry 3 --retry-delay 5 -o gradle-bin.zip "https://services.gradle.org/distributions/gradle-8.7-bin.zip"
+          unzip -q gradle-bin.zip -d /opt/gradle
+          echo "GRADLE_HOME=/opt/gradle/gradle-8.7" >> $GITHUB_ENV
+          echo "/opt/gradle/gradle-8.7/bin" >> $GITHUB_PATH
 
       - name: Build Fire TV release APK
-        run: ./gradlew :app-tv:assembleRelease
+        run: gradle :app-tv:assembleRelease
 
       - name: Verify APK was built
         id: verify-apk
