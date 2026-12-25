@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-release:
@@ -77,3 +77,15 @@ jobs:
           echo "Fire TV APK artifact uploaded"
           echo "Total APK size: ${{ steps.verify-apk.outputs.apk_size }} bytes"
           echo "Actions run page → Artifacts → murphmirror-tv-release-apk"
+
+      - name: Publish APK to Releases
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v0.5.3-build.${{ github.run_number }}" \
+            app-tv/build/outputs/apk/release/*.apk \
+            --target "$GITHUB_SHA" \
+            --title "MurphMirror TV build ${{ github.run_number }}" \
+            --notes "Fire TV APK from commit $GITHUB_SHA" \
+            --latest
