@@ -27,7 +27,7 @@ android {
 
     defaultConfig {
         applicationId = "com.personal.murphmirror.tv"
-        manifestPlaceholders["appLabel"] = "Mirror TV"
+        manifestPlaceholders["appLabel"] = "MurphMirror"
         minSdk = 24
         targetSdk = 36
         versionCode = resolvedVersionCode

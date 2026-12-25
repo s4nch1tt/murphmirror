@@ -239,6 +239,7 @@ private fun parseVoiceCommand(raw: String): VoiceCommand {
 
     // --- 2. Extract app/platform from voice ---
     // Patterns: "in netflix", "on prime", "from hotstar", "netflix", "prime video", etc.
+    // "in netmirror" / "on netmirror" means search within this app (no external platform filter)
     val appMappings = listOf(
         "disney+ hotstar" to Ott.HS,
         "disney hotstar" to Ott.HS,
@@ -248,6 +249,7 @@ private fun parseVoiceCommand(raw: String): VoiceCommand {
         "prime" to Ott.PV,
         "netflix" to Ott.NF,
         "anime" to Ott.ANIME,
+        "netmirror" to null, // Search within this app, no external platform filter
     )
 
     // Try "in X", "on X", "from X" patterns first (more specific)
