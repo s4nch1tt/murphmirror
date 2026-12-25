@@ -2,7 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("com.google.devtools.ksp") version "2.2.21-1.0.22" apply false
+    id("com.google.devtools.ksp")
 }
 
 val resolvedVersionName = (project.findProperty("mirrorVersionName") as String?)
