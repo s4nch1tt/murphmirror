@@ -69,12 +69,16 @@ class VoiceBridgeActivity : ComponentActivity() {
             modifier = Modifier.fillMaxSize(),
             color = TvColors.Canvas
         ) {
-            Text(
-                text = "Voice Bridge",
-                modifier = Modifier.align(Alignment.Center),
-                style = MaterialTheme.typography.headlineMedium,
-                color = TvColors.TextPrimary
-            )
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Voice Bridge",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = TvColors.TextPrimary
+                )
+            }
         }
     }
 }
