@@ -24,7 +24,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -163,8 +162,8 @@ class TvMainActivity : ComponentActivity() {
         intent.action?.takeIf { it == Intent.ACTION_SEARCH }?.let {
             intent.getStringExtra(SearchManager.QUERY)?.let { raw ->
                 if (raw.isNotBlank()) {
-                    voiceCommand.command = parseVoiceCommand(raw)
-                    voiceCommand.nonce++
+                    voiceCommand.command.value = parseVoiceCommand(raw)
+                    voiceCommand.nonce.value++
                 }
             }
         }
@@ -180,8 +179,8 @@ class TvMainActivity : ComponentActivity() {
         if (Intent.ACTION_SEARCH == intent.action) {
             intent.getStringExtra(SearchManager.QUERY)?.let { raw ->
                 if (raw.isNotBlank()) {
-                    voiceCommand.command = parseVoiceCommand(raw)
-                    voiceCommand.nonce++
+                    voiceCommand.command.value = parseVoiceCommand(raw)
+                    voiceCommand.nonce.value++
                 }
             }
         }
