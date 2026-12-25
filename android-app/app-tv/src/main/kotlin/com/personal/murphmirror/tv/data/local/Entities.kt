@@ -4,10 +4,10 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.personal.murphmirror.tv.data.api.Ott
 
-@Entity(tableName = "watch_history")
+@Entity(tableName = "watch_history", primaryKeys = ["ott", "titleId"])
 data class WatchHistoryEntry(
-    @PrimaryKey val ott: Ott,
-    @PrimaryKey val titleId: String,
+    val ott: Ott,
+    val titleId: String,
     val title: String = "",
     val poster: String = "",
     val backdrop: String = "",
@@ -28,10 +28,10 @@ data class WatchHistoryEntry(
     val updatedAt: Long = System.currentTimeMillis(),
 )
 
-@Entity(tableName = "bookmarks")
+@Entity(tableName = "bookmarks", primaryKeys = ["ott", "titleId"])
 data class BookmarkEntry(
-    @PrimaryKey val ott: Ott,
-    @PrimaryKey val titleId: String,
+    val ott: Ott,
+    val titleId: String,
     val title: String = "",
     val poster: String = "",
     val addedAt: Long = System.currentTimeMillis(),

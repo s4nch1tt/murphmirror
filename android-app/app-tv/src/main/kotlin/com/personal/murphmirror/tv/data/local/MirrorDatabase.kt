@@ -8,7 +8,7 @@ import com.personal.murphmirror.tv.data.api.Ott
 import com.personal.murphmirror.tv.data.api.TitleDetail
 import android.content.Context
 
-@Database(entities = [WatchHistoryEntry::class, BookmarkEntry::class, SearchQuery::class], version = 1)
+@Database(entities = [WatchHistoryEntry::class, BookmarkEntry::class, SearchQuery::class], version = 1, exportSchema = false)
 @TypeConverters(OttConverter::class)
 abstract class MirrorDatabase : RoomDatabase() {
     abstract fun watchHistoryDao(): WatchHistoryDao
