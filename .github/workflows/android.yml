@@ -45,7 +45,8 @@ jobs:
 
       - name: Show compile errors
         if: failure()
-        run: grep -E '^e: |What went wrong' -A3 build.log | head -150
+        run: |
+          grep -E -A3 '^e: |What went wrong' build.log | head -150
 
       - name: Verify APK was built
         id: verify-apk
