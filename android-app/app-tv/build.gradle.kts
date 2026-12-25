@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp") version "2.2.21-1.0.22" apply false
 }
 
 val resolvedVersionName = (project.findProperty("mirrorVersionName") as String?)
@@ -37,12 +38,8 @@ android {
 
     buildTypes {
         release {
-            // R8 minification + resource shrinking keeps the TV APK and DEX footprint small
-            // for low-RAM Android TV sticks (1–1.5 GB RAM, 8 GB eMMC).
             isMinifyEnabled = true
             isShrinkResources = true
-            // Sign with the debug key so the release APK can be sideloaded on Fire TV
-            // without needing a separate keystore.
             signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -84,19 +81,30 @@ dependencies {
     implementation(project(":core-player"))
     implementation(project(":core-cast"))
 
-    // Lean Compose stack
     val composeBom = platform("androidx.compose:compose-bom:2024.01.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material")
     implementation("androidx.compose.material:material-icons-extended")
 
     implementation("androidx.activity:activity-compose:1.8.2")
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.7.0")
+
+    // Room database
+    implementation("androidx.room:room-runtime:2.7.2")
+    implementation("androidx.room:room-ktx:2.7.2")
+    ksp("androidx.room:room-compiler:2.7.2")
+
+    // DataStore Preferences
+    implementation("androidx.datastore:datastore-preferences:1.1.7")
+
+    // ZXing QR code
+    implementation("com.google.zxing:core:3.5.3")
 
     // Image loading
     implementation("io.coil-kt:coil-compose:2.6.0")

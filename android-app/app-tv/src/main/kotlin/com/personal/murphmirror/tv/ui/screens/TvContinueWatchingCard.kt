@@ -37,8 +37,8 @@ import com.personal.murphmirror.tv.data.local.WatchHistoryEntry
 import com.personal.murphmirror.tv.player.TrackLogic
 import com.personal.murphmirror.tv.ui.components.TvActionButton
 import com.personal.murphmirror.tv.ui.components.TvFocusableSurface
-import com.personal.murphmirror.tv.ui.components.TvColors
-import com.personal.murphmirror.tv.ui.components.TvDimens
+import com.personal.murphmirror.tv.ui.theme.TvColors
+import com.personal.murphmirror.tv.ui.theme.TvDimens
 
 @Composable
 fun TvContinueWatchingCard(

@@ -194,9 +194,9 @@ class TvMainActivity : ComponentActivity() {
  *   app: optional platform filter ("in Netflix", "on Prime", etc.)
  * - raw: the full voice transcript
  */
-private enum class VoiceAction { SEARCH, PLAY }
+internal enum class VoiceAction { SEARCH, PLAY }
 
-private data class VoiceCommand(
+internal data class VoiceCommand(
     val action: VoiceAction,
     val title: String,
     val app: Ott?,
@@ -703,19 +703,19 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
         withFrameNanos { }
         val entry = contentEntryFocusRequesters[currentDest]
         val ok = if (preferRestore) {
-            runCatching { contentGroupFocusRequester.requestFocus(FocusDirection.Enter) }.isSuccess ||
-                runCatching { entry?.requestFocus(FocusDirection.Enter); true }.getOrDefault(false)
+            runCatching { contentGroupFocusRequester.requestFocus() }.isSuccess ||
+                runCatching { entry?.requestFocus(); true }.getOrDefault(false)
         } else {
-            runCatching { entry?.requestFocus(FocusDirection.Enter); true }.getOrDefault(false) ||
-                runCatching { contentGroupFocusRequester.requestFocus(FocusDirection.Enter) }.isSuccess
+            runCatching { entry?.requestFocus(); true }.getOrDefault(false) ||
+                runCatching { contentGroupFocusRequester.requestFocus() }.isSuccess
         }
         if (!ok) {
             // If entryFocusRequester was scrolled off-screen inside a LazyColumn, scroll back to top and focus it.
             activeScrollToTop?.invoke()
             withFrameNanos { }
-            val focusedEntry = runCatching { entry?.requestFocus(FocusDirection.Enter); true }.getOrDefault(false)
+            val focusedEntry = runCatching { entry?.requestFocus(); true }.getOrDefault(false)
             if (!focusedEntry) {
-                runCatching { contentGroupFocusRequester.requestFocus(FocusDirection.Enter) }
+                runCatching { contentGroupFocusRequester.requestFocus() }
             }
         }
     }

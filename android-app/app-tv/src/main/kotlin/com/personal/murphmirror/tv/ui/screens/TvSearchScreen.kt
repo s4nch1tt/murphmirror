@@ -3,6 +3,7 @@ package com.personal.murphmirror.tv.ui.screens
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.view.KeyEvent
@@ -30,6 +31,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -37,7 +39,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MicNone
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SpaceBar
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,6 +50,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -87,6 +93,7 @@ import androidx.compose.ui.unit.sp
 import com.personal.murphmirror.data.api.NetMirrorClient
 import com.personal.murphmirror.data.api.Ott
 import com.personal.murphmirror.data.api.UnifiedSearchResult
+import com.personal.murphmirror.tv.R
 import com.personal.murphmirror.tv.VoiceCommand
 import com.personal.murphmirror.tv.VoiceAction
 import com.personal.murphmirror.tv.partialSearchFailureMessage
@@ -383,7 +390,7 @@ fun TvSearchScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // 1. Header + Search Bar
-        item(key = "header_bar", span = { GridItemSpan(maxLineSpan) }) {
+        item(key = "header_bar", span = { GridItemSpan(maxCrossAxisSpan) }) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -621,7 +628,7 @@ fun TvSearchScreen(
 
         // Voice search status banner (shows listening, results, errors)
         if (voiceStatus != null) {
-            item(key = "voice_status", span = { GridItemSpan(maxLineSpan) }) {
+            item(key = "voice_status", span = { GridItemSpan(maxCrossAxisSpan) }) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -689,7 +696,7 @@ fun TvSearchScreen(
         }
 
         // 2. Standard Horizontal QWERTY Keyboard (scrolls away automatically when browsing results below)
-        item(key = "qwerty_keyboard", span = { GridItemSpan(maxLineSpan) }) {
+        item(key = "qwerty_keyboard", span = { GridItemSpan(maxCrossAxisSpan) }) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -855,7 +862,7 @@ fun TvSearchScreen(
         // 3. OTT Filter Chips or Recent Searches
         val currentResult = result
         if (currentResult != null && currentResult.items.isNotEmpty()) {
-            item(key = "ott_filters", span = { GridItemSpan(maxLineSpan) }) {
+            item(key = "ott_filters", span = { GridItemSpan(maxCrossAxisSpan) }) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -882,7 +889,7 @@ fun TvSearchScreen(
                 }
             }
         } else if (!searching && result == null && recentSearches.isNotEmpty()) {
-            item(key = "recent_searches", span = { GridItemSpan(maxLineSpan) }) {
+            item(key = "recent_searches", span = { GridItemSpan(maxCrossAxisSpan) }) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -956,7 +963,7 @@ fun TvSearchScreen(
         if (currentResult != null && currentResult.items.isNotEmpty() && currentResult.failedOtts.isNotEmpty()) {
             val failureText = partialSearchFailureMessage(currentResult.failedOtts)
             if (failureText != null) {
-                item(key = "partial_failure_banner", span = { GridItemSpan(maxLineSpan) }) {
+                item(key = "partial_failure_banner", span = { GridItemSpan(maxCrossAxisSpan) }) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -986,7 +993,7 @@ fun TvSearchScreen(
 
         // 4. Search Results Grid (16:9 landscape for Netflix/Prime, portrait when Hotstar-only; never clipped!)
         when {
-            error != null -> item(key = "state_error", span = { GridItemSpan(maxLineSpan) }) {
+            error != null -> item(key = "state_error", span = { GridItemSpan(maxCrossAxisSpan) }) {
                 TvStateMessage(
                     title = "Couldn't complete search",
                     subtitle = error.orEmpty(),
@@ -995,7 +1002,7 @@ fun TvSearchScreen(
                     liveAnnounce = true,
                 )
             }
-            !searching && result != null && filteredItems.isEmpty() -> item(key = "state_empty", span = { GridItemSpan(maxLineSpan) }) {
+            !searching && result != null && filteredItems.isEmpty() -> item(key = "state_empty", span = { GridItemSpan(maxCrossAxisSpan) }) {
                 TvStateMessage(
                     title = "No results",
                     subtitle = "Try a different keyword or switch platform filter.",
@@ -1024,7 +1031,7 @@ fun TvSearchScreen(
                 }
             }
             searching -> Unit
-            else -> item(key = "state_prompt", span = { GridItemSpan(maxLineSpan) }) {
+            else -> item(key = "state_prompt", span = { GridItemSpan(maxCrossAxisSpan) }) {
                 Column {
                     Spacer(Modifier.height(6.dp))
                     TvStateMessage(
