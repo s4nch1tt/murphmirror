@@ -1,12 +1,17 @@
 package com.personal.murphmirror.tv.ui.theme
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.personal.murphmirror.data.api.Ott
 import kotlin.math.abs
 
@@ -70,6 +75,33 @@ object TvColors {
 
 val TvTabularStyle = TextStyle(fontFeatureSettings = "tnum")
 
+/**
+ * 10-foot pivot BringIntoViewSpec: keeps focused rows and cards inset ~18% from the
+ * leading edge instead of hugging the TV overscan bezel during rapid D-pad navigation.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+object TvPivotBringIntoViewSpec : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        if (containerSize <= 0f || size <= 0f) return 0f
+        val trailingEdge = offset + size
+        val pivotLeading = (containerSize * 0.14f).coerceAtMost((containerSize - size).coerceAtLeast(0f))
+        val safeTrailing = containerSize - (containerSize * 0.08f)
+        return when {
+            // Item is wider than container — align start
+            size >= containerSize -> offset
+            // Already comfortably inside the safe viewport band
+            offset >= pivotLeading && trailingEdge <= safeTrailing -> 0f
+            // Item is off or too close to leading edge -> scroll to leading pivot
+            offset < pivotLeading -> offset - pivotLeading
+            // Item is past trailing safe margin -> scroll so trailing edge clears safe margin
+            else -> {
+                val delta = trailingEdge - safeTrailing
+                if (abs(delta) < 1f) 0f else delta
+            }
+        }
+    }
+}
+
 object TvDimens {
     val OverscanHorizontal = 48.dp // Extra margin for Fire TV overscan bezels
     val OverscanVertical = 30.dp
@@ -84,4 +116,106 @@ object TvDimens {
     val PortraitHeight = 216.dp
     val LandscapeWidth = 248.dp
     val LandscapeHeight = 140.dp
+}
+
+private val TvDarkScheme = darkColorScheme(
+    primary = TvColors.ActionPrimaryBg,
+    onPrimary = TvColors.ActionPrimaryFg,
+    secondary = TvColors.Accent,
+    onSecondary = TvColors.Canvas,
+    background = TvColors.Canvas,
+    onBackground = TvColors.TextPrimary,
+    surface = TvColors.Surface1,
+    onSurface = TvColors.TextPrimary,
+    surfaceVariant = TvColors.Surface2,
+    onSurfaceVariant = TvColors.TextSecondary,
+    outline = TvColors.Hairline,
+    error = TvColors.Danger,
+)
+
+val TvTypography = Typography(
+    headlineLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Bold,
+        fontSize = 32.sp,
+        lineHeight = 38.sp,
+        letterSpacing = (-0.6).sp,
+        color = TvColors.TextPrimary,
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+        letterSpacing = (-0.4).sp,
+        color = TvColors.TextPrimary,
+    ),
+    titleLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp,
+        lineHeight = 25.sp,
+        letterSpacing = (-0.2).sp,
+        color = TvColors.TextPrimary,
+    ),
+    titleMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 18.sp,
+        lineHeight = 23.sp,
+        letterSpacing = (-0.1).sp,
+        color = TvColors.TextPrimary,
+    ),
+    titleSmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 17.sp,
+        lineHeight = 22.sp,
+        color = TvColors.TextPrimary,
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 23.sp,
+        color = TvColors.TextSecondary,
+    ),
+    bodySmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Normal,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        color = TvColors.TextSecondary,
+    ),
+    labelLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
+        lineHeight = 21.sp,
+        color = TvColors.TextPrimary,
+    ),
+    labelMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        color = TvColors.TextSecondary,
+    ),
+    labelSmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.sp,
+        color = TvColors.TextTertiary,
+    ),
+)
+
+@Composable
+fun TvMirrorTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = TvDarkScheme,
+        typography = TvTypography,
+        content = content,
+    )
 }

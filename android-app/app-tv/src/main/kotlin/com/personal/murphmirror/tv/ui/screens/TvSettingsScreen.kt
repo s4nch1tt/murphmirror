@@ -493,7 +493,7 @@ fun TvSettingsScreen(
                     TvFilterChip(
                         label = if (autoUpdate) "Auto-check: On" else "Auto-check: Off",
                         selected = autoUpdate,
-                        onClick = { runBlocking { prefs.setAutoUpdate(!autoUpdate) } },
+                        onClick = { prefs.setAutoUpdate(!autoUpdate) },
                     )
                 }
             }
@@ -571,7 +571,7 @@ fun TvSettingsScreen(
                     SettingsCardRow(
                         position = SettingsCardPosition.BOTTOM,
                         title = "Playback diagnostics",
-                        detail = "v${BuildConfig.VERSION_NAME} · ${streamingProfile.displayName} · ${streamingProfile.minBufferMs / 1000}–${streamingProfile.maxBufferMs / 1000}s buffer (${streamingProfile.targetBufferBytes / (1024 * 1024)} MB cap)",
+                        detail = "v${BuildConfig.VERSION_NAME} · ${streamingProfile.name} · ${streamingProfile.minBufferMs / 1000}–${streamingProfile.maxBufferMs / 1000}s buffer (${streamingProfile.targetBufferBytes / (1024 * 1024)} MB cap)",
                     ) { }
                 }
             }

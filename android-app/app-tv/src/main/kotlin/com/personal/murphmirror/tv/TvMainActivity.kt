@@ -24,6 +24,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -135,7 +136,6 @@ import com.personal.murphmirror.tv.ui.theme.TvMirrorTheme
 import com.personal.murphmirror.tv.ui.theme.TvPivotBringIntoViewSpec
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 private enum class TvNavDestination(val label: String, val icon: ImageVector) {
     HOME("Home", Icons.Rounded.Home),
@@ -162,8 +162,8 @@ class TvMainActivity : ComponentActivity() {
         intent.action?.takeIf { it == Intent.ACTION_SEARCH }?.let {
             intent.getStringExtra(SearchManager.QUERY)?.let { raw ->
                 if (raw.isNotBlank()) {
-                    voiceCommand.command.value = parseVoiceCommand(raw)
-                    voiceCommand.nonce.value++
+                    voiceCommand.command = parseVoiceCommand(raw)
+                    voiceCommand.nonce++
                 }
             }
         }
@@ -179,8 +179,8 @@ class TvMainActivity : ComponentActivity() {
         if (Intent.ACTION_SEARCH == intent.action) {
             intent.getStringExtra(SearchManager.QUERY)?.let { raw ->
                 if (raw.isNotBlank()) {
-                    voiceCommand.command.value = parseVoiceCommand(raw)
-                    voiceCommand.nonce.value++
+                    voiceCommand.command = parseVoiceCommand(raw)
+                    voiceCommand.nonce++
                 }
             }
         }
@@ -309,8 +309,8 @@ private fun parseVoiceCommand(raw: String): VoiceCommand {
  * onNewIntent update state that TvRoot reads as Compose state.
  */
 private class VoiceCommandHolder {
-    val command = androidx.compose.runtime.mutableStateOf<VoiceCommand?>(null)
-    val nonce = androidx.compose.runtime.mutableStateOf(0)
+    var command by mutableStateOf<VoiceCommand?>(null)
+    var nonce by mutableStateOf(0)
 }
 
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
@@ -703,19 +703,19 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
         withFrameNanos { }
         val entry = contentEntryFocusRequesters[currentDest]
         val ok = if (preferRestore) {
-            runCatching { contentGroupFocusRequester.requestFocus() }.isSuccess ||
-                runCatching { entry?.requestFocus(); true }.getOrDefault(false)
+            runCatching { contentGroupFocusRequester.requestFocus(FocusDirection.Enter) }.getOrDefault(false) ||
+                runCatching { entry?.requestFocus(FocusDirection.Enter) == true }.getOrDefault(false)
         } else {
-            runCatching { entry?.requestFocus(); true }.getOrDefault(false) ||
-                runCatching { contentGroupFocusRequester.requestFocus() }.isSuccess
+            runCatching { entry?.requestFocus(FocusDirection.Enter) == true }.getOrDefault(false) ||
+                runCatching { contentGroupFocusRequester.requestFocus(FocusDirection.Enter) }.getOrDefault(false)
         }
         if (!ok) {
             // If entryFocusRequester was scrolled off-screen inside a LazyColumn, scroll back to top and focus it.
             activeScrollToTop?.invoke()
             withFrameNanos { }
-            val focusedEntry = runCatching { entry?.requestFocus(); true }.getOrDefault(false)
+            val focusedEntry = runCatching { entry?.requestFocus(FocusDirection.Enter) == true }.getOrDefault(false)
             if (!focusedEntry) {
-                runCatching { contentGroupFocusRequester.requestFocus() }
+                runCatching { contentGroupFocusRequester.requestFocus(FocusDirection.Enter) }
             }
         }
     }
@@ -788,6 +788,7 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
         Modifier
     }
 
+    CompositionLocalProvider(LocalBringIntoViewSpec provides TvPivotBringIntoViewSpec) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -1074,7 +1075,6 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
                                             episodeNum = 0,
                                             episodeTitle = "",
                                             stillUrl = "",
-                                            startPositionMs = 0L,
                                         ),
                                     )
                                     activeVoiceCommand = null
@@ -1154,7 +1154,7 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
                                     showBanner("Catalog & image cache cleared")
                                 },
                                 onResetApiConfig = {
-                                    runBlocking { app.prefs.resetApiConfig() }
+                                    app.prefs.resetApiConfig()
                                     app.api.clearCache()
                                     homeFeeds.clear()
                                     detailCache.clear()
@@ -1338,6 +1338,7 @@ private fun TvRoot(voiceCommand: VoiceCommandHolder) {
                 TvStatusBanner(message = msg)
             }
         }
+    }
     }
 
     lastPreviewMovie?.let { movie ->
@@ -1552,6 +1553,16 @@ private fun TvNavigationRail(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .focusProperties {
+                    onEnter = {
+                        if (requestedFocusDirection == FocusDirection.Left) {
+                            val target = focusRequesters[current]
+                            if (target != null) {
+                                runCatching { target.requestFocus() }
+                            }
+                        }
+                    }
+                }
                 .focusGroup(),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {

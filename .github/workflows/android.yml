@@ -40,7 +40,12 @@ jobs:
       - name: Build Fire TV release APK
         run: |
           chmod +x gradlew
-          ./gradlew :app-tv:assembleRelease --no-daemon --stacktrace
+          set -o pipefail
+          ./gradlew :app-tv:assembleRelease --no-daemon --continue 2>&1 | tee build.log
+
+      - name: Show compile errors
+        if: failure()
+        run: grep -E '^e: |What went wrong' -A3 build.log | head -150
 
       - name: Verify APK was built
         id: verify-apk

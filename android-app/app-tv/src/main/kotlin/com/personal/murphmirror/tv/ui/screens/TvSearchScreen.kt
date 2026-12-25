@@ -390,7 +390,7 @@ fun TvSearchScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // 1. Header + Search Bar
-        item(key = "header_bar", span = { GridItemSpan(maxCrossAxisSpan) }) {
+        item(key = "header_bar", span = { GridItemSpan(maxLineSpan) }) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -628,7 +628,7 @@ fun TvSearchScreen(
 
         // Voice search status banner (shows listening, results, errors)
         if (voiceStatus != null) {
-            item(key = "voice_status", span = { GridItemSpan(maxCrossAxisSpan) }) {
+            item(key = "voice_status", span = { GridItemSpan(maxLineSpan) }) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -696,7 +696,7 @@ fun TvSearchScreen(
         }
 
         // 2. Standard Horizontal QWERTY Keyboard (scrolls away automatically when browsing results below)
-        item(key = "qwerty_keyboard", span = { GridItemSpan(maxCrossAxisSpan) }) {
+        item(key = "qwerty_keyboard", span = { GridItemSpan(maxLineSpan) }) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -862,7 +862,7 @@ fun TvSearchScreen(
         // 3. OTT Filter Chips or Recent Searches
         val currentResult = result
         if (currentResult != null && currentResult.items.isNotEmpty()) {
-            item(key = "ott_filters", span = { GridItemSpan(maxCrossAxisSpan) }) {
+            item(key = "ott_filters", span = { GridItemSpan(maxLineSpan) }) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -889,7 +889,7 @@ fun TvSearchScreen(
                 }
             }
         } else if (!searching && result == null && recentSearches.isNotEmpty()) {
-            item(key = "recent_searches", span = { GridItemSpan(maxCrossAxisSpan) }) {
+            item(key = "recent_searches", span = { GridItemSpan(maxLineSpan) }) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -963,7 +963,7 @@ fun TvSearchScreen(
         if (currentResult != null && currentResult.items.isNotEmpty() && currentResult.failedOtts.isNotEmpty()) {
             val failureText = partialSearchFailureMessage(currentResult.failedOtts)
             if (failureText != null) {
-                item(key = "partial_failure_banner", span = { GridItemSpan(maxCrossAxisSpan) }) {
+                item(key = "partial_failure_banner", span = { GridItemSpan(maxLineSpan) }) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -993,7 +993,7 @@ fun TvSearchScreen(
 
         // 4. Search Results Grid (16:9 landscape for Netflix/Prime, portrait when Hotstar-only; never clipped!)
         when {
-            error != null -> item(key = "state_error", span = { GridItemSpan(maxCrossAxisSpan) }) {
+            error != null -> item(key = "state_error", span = { GridItemSpan(maxLineSpan) }) {
                 TvStateMessage(
                     title = "Couldn't complete search",
                     subtitle = error.orEmpty(),
@@ -1002,7 +1002,7 @@ fun TvSearchScreen(
                     liveAnnounce = true,
                 )
             }
-            !searching && result != null && filteredItems.isEmpty() -> item(key = "state_empty", span = { GridItemSpan(maxCrossAxisSpan) }) {
+            !searching && result != null && filteredItems.isEmpty() -> item(key = "state_empty", span = { GridItemSpan(maxLineSpan) }) {
                 TvStateMessage(
                     title = "No results",
                     subtitle = "Try a different keyword or switch platform filter.",
@@ -1031,7 +1031,7 @@ fun TvSearchScreen(
                 }
             }
             searching -> Unit
-            else -> item(key = "state_prompt", span = { GridItemSpan(maxCrossAxisSpan) }) {
+            else -> item(key = "state_prompt", span = { GridItemSpan(maxLineSpan) }) {
                 Column {
                     Spacer(Modifier.height(6.dp))
                     TvStateMessage(
