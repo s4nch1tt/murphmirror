@@ -41,7 +41,7 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew :app-tv:assembleRelease :voice-bridge:assembleRelease --no-daemon --continue 2>&1 | tee build.log
+          ./gradlew :app-tv:assembleRelease --no-daemon --continue 2>&1 | tee build.log
 
       - name: Show compile errors
         if: failure()
@@ -69,9 +69,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: murphmirror-tv-release-apk
-          path: |
-            android-app/app-tv/build/outputs/apk/release/*.apk
-            android-app/voice-bridge/build/outputs/apk/release/*.apk
+          path: android-app/app-tv/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Verify artifact uploaded
@@ -87,7 +85,6 @@ jobs:
         run: |
           gh release create "v0.5.3-build.${{ github.run_number }}" \
             app-tv/build/outputs/apk/release/*.apk \
-            voice-bridge/build/outputs/apk/release/*.apk \
             --target "$GITHUB_SHA" \
             --title "MurphMirror TV build ${{ github.run_number }}" \
             --notes "Fire TV APK from commit $GITHUB_SHA" \
