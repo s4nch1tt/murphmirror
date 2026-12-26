@@ -1,7 +1,9 @@
 package com.personal.murphmirror.tv.ui.screens
 
 import android.content.Context
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -9,6 +11,8 @@ import android.speech.SpeechRecognizer
 import android.view.KeyEvent
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
@@ -199,9 +203,11 @@ internal fun TvSearchScreen(
                         "Voice search network error. Try again."
                     else -> "Voice search error ($error). Try again."
                 }
+                voiceStatus = voiceError
             }
             override fun onResults(results: Bundle?) {
                 voiceSearchActive = false
+                voiceStatus = null
                 val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 if (matches?.isNotEmpty() == true) {
                     val spoken = matches.first()
@@ -216,15 +222,31 @@ internal fun TvSearchScreen(
         }
         speechRecognizer.setRecognitionListener(listener)
 
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_PROMPT, context.getString(R.string.voice_search_prompt))
-            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
-        }
-
         onDispose {
             speechRecognizer.destroy()
         }
+    }
+
+    fun startListening() {
+        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+            voiceStatus = context.getString(R.string.voice_search_unavailable)
+            return
+        }
+        voiceStatus = context.getString(R.string.voice_search_listening)
+        runCatching {
+            speechRecognizer.startListening(
+                Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+                },
+            )
+        }.onFailure {
+            voiceStatus = context.getString(R.string.voice_search_unavailable)
+        }
+    }
+
+    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) startListening() else voiceStatus = "Microphone permission is needed for voice search"
     }
 
     LaunchedEffect(initialQueryNonce) {
@@ -587,19 +609,12 @@ internal fun TvSearchScreen(
                     TvFocusableSurface(
                         onClick = {
                             if (!voiceSearchActive && !searching) {
-                                voiceStatus = context.getString(R.string.voice_search_listening)
-                                runCatching {
-                                    speechRecognizer.startListening(
-                                        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                                            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                                                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                                            putExtra(RecognizerIntent.EXTRA_PROMPT,
-                                                context.getString(R.string.voice_search_prompt))
-                                            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
-                                        }
-                                    )
-                                }.onFailure {
-                                    voiceStatus = context.getString(R.string.voice_search_unavailable)
+                                if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                                    PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    startListening()
+                                } else {
+                                    micPermission.launch(Manifest.permission.RECORD_AUDIO)
                                 }
                             }
                         },
