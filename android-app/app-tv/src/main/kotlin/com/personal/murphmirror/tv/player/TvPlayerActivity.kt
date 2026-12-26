@@ -120,6 +120,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.MediaSession
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.personal.murphmirror.cast.CastControlAction
@@ -198,6 +199,7 @@ class TvPlayerActivity : ComponentActivity() {
 
     private lateinit var app: TvMirrorApp
     private var exoPlayer: ExoPlayer? = null
+    private var mediaSession: MediaSession? = null
     private lateinit var subtitleFetcher: SubtitleFetcher
 
     private var currentRequest by mutableStateOf<PlayRequest?>(null)
@@ -310,6 +312,8 @@ class TvPlayerActivity : ComponentActivity() {
             .build()
         player.playbackParameters = PlaybackParameters(playbackSpeed)
         exoPlayer = player
+        // Lets Alexa and the system control playback
+        mediaSession = MediaSession.Builder(this, player).build()
         attachPlayerListener(player)
 
         val initialReq = parseIntent(intent)
@@ -790,6 +794,8 @@ class TvPlayerActivity : ComponentActivity() {
         seekCommitJob?.cancel()
         bannerJob?.cancel()
         playerViewRef = null
+        mediaSession?.release()
+        mediaSession = null
         exoPlayer?.release()
         exoPlayer = null
         super.onDestroy()

@@ -16,6 +16,9 @@
         </intent>
     </queries>
 
+    <!-- Fire OS: route "Alexa, pause / resume / rewind" to the player's media session -->
+    <uses-permission android:name="com.amazon.permission.media.session.voicecommandcontrol" />
+
     <!-- Android TV hardware declarations -->
     <uses-feature
         android:name="android.software.leanback"
