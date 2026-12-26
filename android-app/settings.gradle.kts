@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "mirror-android"
-include(":core-data", ":core-player", ":core-cast", ":app-tv")
+include(":core-data", ":core-player", ":core-cast", ":app-tv", ":voice-bridge")
